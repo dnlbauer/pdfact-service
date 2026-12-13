@@ -12,8 +12,7 @@ WORKDIR pdfact
 RUN mvn install -DskipTests
 
 # STEP 2: run service
-# alpine >= 3.19 blocks system-wide pip installs
-FROM alpine:3.18
+FROM alpine:3.24
 WORKDIR /
 
 # copy build artifact
@@ -25,10 +24,10 @@ RUN apk update \
     && apk add --no-cache openjdk11-jre
 ENV JAVA_HOME="/usr/lib/jvm/java-11-openjdk"
 
-# get python
+# get python (in a venv, because alpine blocks system-wide pip installs)
 RUN apk add --no-cache python3 \
-    && python3 -m ensurepip \
-    && pip3 install --upgrade pip setuptools
+    && python3 -m venv /venv
+ENV PATH="/venv/bin:$PATH"
 
 # set environment variables
 ENV PYTHONDONTWRITEBYTECODE 1
