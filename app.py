@@ -52,11 +52,13 @@ def analyze():
     app.logger.debug(f"running {' '.join(cmd)}")
 
     try:
-        result = sp.check_output(cmd, stderr=sp.STDOUT)
+        # keep stderr separate: java logs there (e.g. "Picked up JAVA_TOOL_OPTIONS")
+        result = sp.check_output(cmd, stderr=sp.PIPE)
         return Response(result, mimetype=mime)
     except sp.CalledProcessError as e:
-        app.logger.error("Error running pdfact:", e.output.decode())
-        return f"Error running pdfact: {e.output.decode()}", 500
+        output = (e.stdout + e.stderr).decode()
+        app.logger.error("Error running pdfact: %s", output)
+        return f"Error running pdfact: {output}", 500
     finally:
         remove(file_path)
 
