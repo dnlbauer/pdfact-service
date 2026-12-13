@@ -12,7 +12,8 @@ WORKDIR pdfact
 RUN mvn install -DskipTests
 
 # STEP 2: run service
-FROM alpine:latest
+# alpine >= 3.19 blocks system-wide pip installs
+FROM alpine:3.18
 WORKDIR /
 
 # copy build artifact
