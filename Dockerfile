@@ -12,7 +12,7 @@ WORKDIR pdfact
 RUN mvn install -DskipTests
 
 # STEP 2: run service
-FROM alpine:3.24
+FROM alpine:3.25
 WORKDIR /
 
 # copy build artifact
